@@ -1,0 +1,3 @@
+# Texas Instruments calculators (TiLP / n-link)
+ACTION=="add", SUBSYSTEM=="usb", ATTR{idVendor}=="0451", MODE="0666", GROUP="users"
+ACTION=="add", SUBSYSTEM=="usb_device", ATTR{idVendor}=="0451", MODE="0666", GROUP="users"

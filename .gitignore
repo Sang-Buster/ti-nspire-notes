@@ -1,0 +1,24 @@
+# Build artifacts
+/build/
+/bin/
+/local/
+*.o
+*.a
+*.so
+*.so.*
+send_tns
+list_nspire
+
+# Vendor / cloned deps
+/src/
+/deps/
+
+# Logs & junk
+*.log
+*.tmp
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
+*~
