@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# Send MA506 Practice Set 5 Key .tns to a connected TI-Nspire (Linux)
+# Send a .tns (default: sample notes) to a connected TI-Nspire (Linux)
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-TNS="$ROOT/notes/MA506_PracticeSet5_Key.tns"
+TNS="${TNS:-$ROOT/notes/sample_notes.tns}"
 SENDER_CANDIDATES=(
   "$ROOT/build/send_tns"
   "$ROOT/send_tns"
   "$(command -v nspire-send-tns || true)"
 )
-REMOTE="${REMOTE:-/MA506_PracticeSet5_Key.tns}"
+REMOTE="${REMOTE:-/sample_notes.tns}"
 
 if [[ ! -f "$TNS" ]]; then
   echo "Missing $TNS" >&2
@@ -37,7 +37,7 @@ done
 if [[ -n "$SENDER" ]]; then
   echo "Sending via libnspire ($SENDER)..."
   "$SENDER" "$TNS" "$REMOTE"
-  echo "Check My Documents for MA506_PracticeSet5_Key.tns"
+  echo "Check My Documents for $(basename "$REMOTE")"
   exit 0
 fi
 

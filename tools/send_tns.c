@@ -41,7 +41,7 @@ static void *read_file(const char *path, size_t *out_size) {
 
 int main(int argc, char **argv) {
   const char *local = NULL;
-  const char *remote = "/MA506_PracticeSet5_Key.tns";
+  const char *remote = "/sample_notes.tns";
 
   if (argc < 2 || argc > 3) {
     fprintf(stderr, "Usage: %s local.tns [remote_path]\n", argv[0]);

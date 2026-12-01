@@ -1,43 +1,58 @@
 # ti-nspire-notes
 
-Transfer study notes to a **TI-Nspire CX** from Linux — without TI’s Windows/macOS software.
+Linux toolkit to build and USB-transfer **TI-Nspire CX** note documents (`.tns`) — no TI desktop software required.
 
-This repo ships:
+## What this is
 
-1. **MA506 Practice Set 5 Key** as a paginated Lua notes viewer (`.tns`)
-2. A tiny **USB sender** (`send_tns`) built on [libnspire](https://github.com/Vogtinator/libnspire)
-3. Optional **udev** rules so TiLP / libusb work without root
+| Piece | Role |
+|-------|------|
+| `tools/send_tns` | Send any `.tns` to a plugged-in calculator |
+| `tools/list_nspire` | List files on the calculator |
+| `tools/send-to-calc.sh` | One-shot send helper |
+| `notes/sample_notes.*` | **Example** paginated Lua notes you can import |
+| `udev/` | USB permissions for TiLP / libusb |
+| `Makefile` | Build libnspire locally, package Lua → `.tns`, transfer |
 
-## Quick start (calculator already has Luna OS / can open Lua `.tns`)
+Bring your own notes (Lua → Luna → `.tns`), or try the included sample.
 
-1. Download `MA506_PracticeSet5_Key.tns` from the [latest release](https://github.com/Sang-Buster/ti-nspire-notes/releases/latest).
-2. On Linux, plug in a powered-on TI-Nspire CX.
-3. Send the file (pick one):
+## Quick start — import the sample
+
+1. Download `sample_notes.tns` from the [latest release](https://github.com/Sang-Buster/ti-nspire-notes/releases/latest).
+2. Power on the TI-Nspire CX and plug in USB.
+3. Send it:
 
 ```bash
-# Option A — this repo's helper (after make)
+# with this repo
 make deps && make && make transfer
 
-# Option B — TiLP GUI/CLI, if installed
-tilp notes/MA506_PracticeSet5_Key.tns
+# or TiLP
+tilp notes/sample_notes.tns
 ```
 
-4. On the calculator: **My Documents → MA506_PracticeSet5_Key**
-5. Flip pages with **↑ / ↓**, **n / p**, or Enter. **g** = first page, **e** = last.
+4. On the calculator open **My Documents → sample_notes**.
+5. Flip pages with **↑ / ↓** or **n / p** (`g` = first, `e` = last).
 
-> Remote path that works on CX: `/MA506_PracticeSet5_Key.tns`  
-> (`/documents/...` is **not** valid on all units.)
+Working remote path on CX: `/sample_notes.tns`  
+(Some units reject `/documents/...`.)
 
-## What’s in the notes
+## Ship your own notes
 
-Paginated answers for **MA506 Practice Set 5**:
+1. Copy `notes/sample_notes.lua` and edit the `pages` tables / `TITLE`.
+2. Package with [Luna](https://github.com/ndless-nspire/Luna):
 
-- **Problem 1** — multiclass logistic regression (one-vs-rest, 10 classifiers, probabilities, NaN cost)
-- **Problem 2** — MARS rover anomaly classification (linear vs logistic, likelihood, improvements, T/F metrics)
+```bash
+luna notes/your_notes.lua notes/your_notes.tns
+```
 
-Source: `notes/MA506_PracticeSet5_Key.lua` → packaged with [Luna](https://github.com/ndless-nspire/Luna).
+3. Send:
 
-## Build from source
+```bash
+./build/send_tns notes/your_notes.tns /your_notes.tns
+# or
+REMOTE=/your_notes.tns TNS=notes/your_notes.tns ./tools/send-to-calc.sh
+```
+
+## Build
 
 ### Dependencies
 
@@ -45,44 +60,28 @@ Source: `notes/MA506_PracticeSet5_Key.lua` → packaged with [Luna](https://gith
 |------|---------|--------------|
 | `luna` | Lua → `.tns` | `yay -S ndless-luna-git` |
 | `libusb` | USB transfer | `pacman -S libusb` |
-| `git`, `gcc`, `make`, `autoconf`/`automake` (sometimes) | build libnspire | base-devel |
-| optional: `tilp` | alternate transfer UI | AUR `tilp` |
+| `git`, `gcc`, `make` | build | base-devel |
+| optional `tilp` | alternate transfer UI | AUR `tilp` |
 
-USB permissions (recommended once):
+USB udev (once):
 
 ```bash
 sudo cp udev/99-tilp.rules /etc/udev/rules.d/
 sudo udevadm control --reload-rules && sudo udevadm trigger
 ```
 
-### Build & send
+### Commands
 
 ```bash
 git clone https://github.com/Sang-Buster/ti-nspire-notes.git
 cd ti-nspire-notes
-make deps      # clones & builds libnspire into ./build
-make           # builds send_tns, list_nspire; keeps/rebuilds .tns
-make transfer  # auto-detect calculator and send
-```
-
-Helpers:
-
-```bash
-./build/list_nspire          # list files on calculator root
-./build/send_tns file.tns /RemoteName.tns
-make install                 # installs nspire-send-tns / nspire-list
-```
-
-## Layout
-
-```
-notes/     Lua source + packaged .tns
-tools/     send_tns.c, list_nspire.c, send-to-calc.sh
-udev/      99-tilp.rules
-Makefile   deps / build / transfer
+make deps       # clone & build libnspire → ./build
+make            # build send helpers + (re)package sample .tns
+make transfer   # send sample_notes.tns
+make install    # install nspire-send-tns / nspire-list
 ```
 
 ## License
 
 MIT — see [LICENSE](LICENSE).  
-libnspire is LGPL-3.0 (fetched at build time, not vendored in releases by default).
+[libnspire](https://github.com/Vogtinator/libnspire) is LGPL-3.0 (fetched at build time).

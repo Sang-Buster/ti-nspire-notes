@@ -1,9 +1,9 @@
--- MA506 Practice Set 5 Key — Notes viewer for TI-Nspire CX
--- Controls: Up/Down or Click wheel = scroll pages; Esc = exit
+-- Sample notes viewer for TI-Nspire CX (demo content you can replace)
+-- Controls: Up/Down = pages; n/p = next/prev; g/e = first/last
 
 platform.apiLevel = '2.0'
 
-local TITLE = "MA506 Practice Set 5 Key"
+local TITLE = "Sample Notes"
 local pages = {}
 
 local function add_page(lines)
